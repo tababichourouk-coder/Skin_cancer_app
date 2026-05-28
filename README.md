@@ -36,8 +36,8 @@ The application uses a pre-trained **VGG16 Convolutional Neural Network (CNN)** 
 ## 🚀 Installation
 
 ```bash
-git clone https://github.com/your-username/your-repository.git
-cd your-repository
+git clone https://github.com/tababichourouk-coder/Skin_cancer_app.git
+cd Skin_cancer_app
 pip install -r requirements.txt
 python app.py
 ```
