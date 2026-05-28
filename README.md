@@ -1,4 +1,4 @@
-# 🩺 Skin Cancer Detection Web Application using Flask & Deep Learning
+# 🩺 Skin Cancer Detection Web Application 
 
 A complete AI-powered web application developed using Python, Flask, and Deep Learning for automated skin cancer classification from dermoscopic images.
 
