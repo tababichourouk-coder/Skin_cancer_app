@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}New Analysis — SkinAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-search-plus"></i> New Analysis</h1>
+    <p>Upload a skin lesion image for AI-powered diagnostic</p>
+</div>
+
+<div class="predict-container">
+    <form method="POST" enctype="multipart/form-data" class="predict-form" id="predictForm">
+        <!-- Patient Information -->
+        <div class="form-section">
+            <h2><i class="fas fa-user"></i> Patient Information</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="name">Patient Name</label>
+                    <input type="text" id="name" name="name" placeholder="Full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" name="age" placeholder="Age" min="0" max="150" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Upload -->
+        <div class="form-section">
+            <h2><i class="fas fa-image"></i> Skin Lesion Image</h2>
+            <div class="upload-area" id="uploadArea">
+                <input type="file" id="image" name="image" accept="image/*" required>
+                <div class="upload-placeholder" id="uploadPlaceholder">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>Click or drag an image here</p>
+                    <span>Supports JPG, PNG, BMP</span>
+                </div>
+                <div class="upload-preview" id="uploadPreview" style="display:none;">
+                    <img id="previewImg" src="" alt="Image preview">
+                    <button type="button" class="btn-remove" id="removeBtn">
+                        <i class="fas fa-times"></i> Remove
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="submitBtn">
+            <span class="btn-text"><i class="fas fa-microscope"></i> Run AI Analysis</span>
+            <span class="spinner"></span>
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    var uploadArea = document.getElementById('uploadArea');
+    var fileInput = document.getElementById('image');
+    var placeholder = document.getElementById('uploadPlaceholder');
+    var preview = document.getElementById('uploadPreview');
+    var previewImg = document.getElementById('previewImg');
+    var removeBtn = document.getElementById('removeBtn');
+
+    // Click to upload
+    uploadArea.addEventListener('click', function(e) {
+        if (e.target !== removeBtn && !removeBtn.contains(e.target)) {
+            fileInput.click();
+        }
+    });
+
+    // Drag and drop
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', function() {
+        uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            showPreview(e.dataTransfer.files[0]);
+        }
+    });
+
+    // File selected
+    fileInput.addEventListener('change', function() {
+        if (fileInput.files.length) {
+            showPreview(fileInput.files[0]);
+        }
+    });
+
+    function showPreview(file) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            placeholder.style.display = 'none';
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Remove image
+    removeBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        fileInput.value = '';
+        placeholder.style.display = 'block';
+        preview.style.display = 'none';
+        previewImg.src = '';
+    });
+
+    // Loading state on submit
+    document.getElementById('predictForm').addEventListener('submit', function() {
+        var btn = document.getElementById('submitBtn');
+        btn.classList.add('loading');
+    });
+</script>
+{% endblock %}

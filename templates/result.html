@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Analysis Result — SkinAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-file-medical-alt"></i> Analysis Result</h1>
+    <p>AI diagnostic report for the uploaded skin lesion</p>
+</div>
+
+<div class="result-container">
+    <div class="result-card">
+        <!-- Result Header -->
+        <div class="result-header {{ 'benign' if result == 'Benign' else 'malignant' }}">
+            <div class="result-icon">
+                {% if result == 'Benign' %}
+                    <i class="fas fa-check-circle"></i>
+                {% else %}
+                    <i class="fas fa-exclamation-triangle"></i>
+                {% endif %}
+            </div>
+            <h2>{{ result }}</h2>
+            <p class="result-label">
+                {% if result == 'Benign' %}
+                    No signs of malignancy detected
+                {% else %}
+                    Potential malignancy detected — consult a specialist
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Result Details -->
+        <div class="result-body">
+            <div class="result-details">
+                {% if name %}
+                <div class="result-row">
+                    <span class="label"><i class="fas fa-user"></i> Patient</span>
+                    <span class="value">{{ name }}</span>
+                </div>
+                {% endif %}
+
+                {% if age %}
+                <div class="result-row">
+                    <span class="label"><i class="fas fa-birthday-cake"></i> Age</span>
+                    <span class="value">{{ age }} years</span>
+                </div>
+                {% endif %}
+
+                <div class="result-row">
+                    <span class="label"><i class="fas fa-diagnosis"></i> Classification</span>
+                    <span class="value">
+                        <span class="badge {{ 'badge-benign' if result == 'Benign' else 'badge-malignant' }}">
+                            {{ result }}
+                        </span>
+                    </span>
+                </div>
+
+                <div class="result-row">
+                    <span class="label"><i class="fas fa-percentage"></i> Confidence</span>
+                    <span class="value">{{ prob }}%</span>
+                </div>
+            </div>
+
+            <!-- Confidence Bar -->
+            <div style="margin-top: 8px;">
+                <div class="confidence-bar">
+                    <div class="confidence-fill {{ 'benign' if result == 'Benign' else 'malignant' }}"
+                         style="width: {{ prob }}%"></div>
+                </div>
+            </div>
+
+            <!-- Uploaded Image -->
+            {% if img %}
+            <div class="result-image">
+                <img src="{{ url_for('static', filename=img.replace('static/', '')) }}" alt="Skin lesion image">
+                <p>Analyzed skin lesion image</p>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="result-actions">
+                <a href="/predict" class="btn btn-primary" id="newAnalysisBtn">
+                    <i class="fas fa-plus"></i> New Analysis
+                </a>
+                <a href="/patients" class="btn btn-secondary" id="viewPatientsBtn">
+                    <i class="fas fa-clipboard-list"></i> Patient Records
+                </a>
+                <a href="/dashboard" class="btn btn-secondary" id="dashboardBtn">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

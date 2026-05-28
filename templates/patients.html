@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Patient Records — SkinAI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-users"></i> Patient Records</h1>
+    <p>View all patient analysis history</p>
+</div>
+
+<div class="table-container">
+    <div class="table-header">
+        <h2><i class="fas fa-clipboard-list"></i> Analysis History</h2>
+        <span class="table-count">{{ patients|length }} record{{ 's' if patients|length != 1 else '' }}</span>
+    </div>
+
+    {% if patients and patients|length > 0 %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Patient</th>
+                <th>Age</th>
+                <th>Result</th>
+                <th>Confidence</th>
+                <th>Image</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in patients %}
+            <tr>
+                <td data-label="ID">#{{ p.id }}</td>
+                <td data-label="Patient"><strong>{{ p.name }}</strong></td>
+                <td data-label="Age">{{ p.age }}</td>
+                <td data-label="Result">
+                    <span class="badge {{ 'badge-benign' if p.result == 'Benign' else 'badge-malignant' }}">
+                        {% if p.result == 'Benign' %}
+                            <i class="fas fa-check-circle"></i>
+                        {% else %}
+                            <i class="fas fa-exclamation-triangle"></i>
+                        {% endif %}
+                        {{ p.result }}
+                    </span>
+                </td>
+                <td data-label="Confidence">{{ (p.probability * 100)|round(1) }}%</td>
+                <td data-label="Image">
+                    {% if p.image_path %}
+                        <img src="{{ url_for('static', filename=p.image_path.replace('static/', '')) }}"
+                             alt="Lesion" class="table-img">
+                    {% else %}
+                        <span style="color: var(--text-muted);">—</span>
+                    {% endif %}
+                </td>
+                <td data-label="Date">
+                    {% if p.created_at %}
+                        {{ p.created_at.strftime('%Y-%m-%d %H:%M') if p.created_at is not none else '—' }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <p>No patient records yet</p>
+        <a href="/predict" class="btn btn-primary" style="margin-top: 16px;">
+            <i class="fas fa-plus"></i> Run First Analysis
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
